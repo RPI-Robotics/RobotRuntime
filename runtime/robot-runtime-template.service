@@ -1,0 +1,13 @@
+[Unit]
+Description=Runtime for __ROBOT_NAME__ robotcode
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/RobotRuntime.bash
+Restart=no
+User=__USER__
+EnvironmentFile=/etc/RobotRuntime/__ROBOT_NAME__.env
+
+[Install]
+WantedBy=multi-user.target
