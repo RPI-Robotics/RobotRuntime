@@ -6,23 +6,24 @@ fi
 
 source $ROS_PATH
 
-if [ "$RUN_METHOD" == "run" ]; then
+PARAMS_ARRAY=($PARAMS)
+REMAPS_ARRAY=($REMAPS)
 
-    # Right now, only can have --param args
-    # We should implement the rest, like --remap
-# This should work but I haven't yet tested it
-    if (( ${#ARGS[@]})); then # Check if there are args
+if [ "$RUN_METHOD" == "run" ]; then
+    if (( ${#PARAMS_ARRAY[@]} || ${#REMAPS_ARRAY[@]} )); then  # Check if there are args
         RUN_ARGS=("--ros-args")
-        for arg in "${ARGS[@]}"; do
-            RUN_ARGS+=("-p" $arg)
+        for param in "${PARAMS_ARRAY[@]}"; do
+            RUN_ARGS+=("-p" $param)
+        done
+        for remap in "${REMAPS_ARRAY[@]}"; do
+            RUN_ARGS+=("-r" $remap)
         done
     fi
-    ros2 run $PACKAGE $FILE $RUN_ARGS
-
+    ros2 run $PACKAGE $FILE ${RUN_ARGS[@]}
 elif [ "$RUN_METHOD" == "launch" ]; then
-    ros2 launch $PACKAGE $FILE ${ARGS[@]}
-
+    ros2 launch $PACKAGE $FILE ${PARAMS[@]} ${REMAPS[@]}
 else
     echo "Wrong RUN_METHOD argument: Use 'run' or 'launch'"
+    echo $RUN_METHOD
     exit 1
 fi
